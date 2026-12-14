@@ -1,0 +1,8 @@
+A001,short,56
+A002,short,26
+-
+B001,type1,100
+C001,tall,20
+-
+B002,type1,50
+C002,tall,200

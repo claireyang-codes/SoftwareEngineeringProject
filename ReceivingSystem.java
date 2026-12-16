@@ -220,7 +220,8 @@ public class ReceivingSystem {
     }
 
     /**
-     * Finds a box type using its name. If the name represents dimensions in the format length x width x height, a new BoxType is created and stored in the system.
+     * Finds a box type using its name. 
+     * If the name represents dimensions in the format length x width x height, a new BoxType is created and stored in the system.
      * @param name the name or dimension-based identifier of the box type
      * @return the matching BoxType, or null if the type cannot be resolved
      */
@@ -380,7 +381,7 @@ public class ReceivingSystem {
 
     /**
      * Assigns an existing truck in the receiving system to the warehouse with the specified ID. 
-     * Prevents trucks from being assigned tomultiple warehouses.
+     * Prevents trucks from being assigned to multiple warehouses.
      * @param truck the truck to assign
      * @param warehouseID the ID of the destination warehouse
      */

@@ -11,6 +11,7 @@ public class Box {
     private int x;
     private int y;
     private Truck inTruck;
+    private boolean shippable;
 
     /**
      * Constructs a new box with the specified identification, type, and weight.
@@ -22,34 +23,58 @@ public class Box {
         this.boxID = boxID;
         this.type = type;
         this.boxWeight = boxWeight;
+        this.shippable = false;
     }
     public void draw(Graphics g) {
     }
-    public String getBoxID() {
+    public String getId() {
         return this.boxID;
     }
     public BoxType getType() {
         return this.type;
     }
+    public String getTypeId() {
+        for (String bt : ReceivingSystem.getTypes().keySet()) {
+            if (ReceivingSystem.getTypes().get(bt).equals(this.type)) {
+                return bt;
+            }
+        }
+        return null;
+    }
     public Truck getInTruck() {
         return this.inTruck;
     }
-    public int getBoxWeight() {
+    public int getWeight() {
         return this.boxWeight;
     }
-    public int getX() {
+    public int getLength() {
+        return this.type.getLength();
+    }
+    public int getWidth() {
+        return this.type.getWidth();
+    }
+    public int getHeight() {
+        return this.type.getHeight();
+    }
+    public int getXPos() {
         return this.x;
     }
-    public int getY() {
+    public int getYPos() {
         return this.y;
     }
     public void setInTruck(Truck truck) {
         this.inTruck = truck;
     }
-    public void setX(int x) {
+    public void setXPos(int x) {
         this.x = x;
     }
-    public void setY(int y) {
+    public void setYPos(int y) {
         this.y = y;
+    }
+    public boolean getShippable() {
+        return this.shippable;
+    }
+    public void setShippable(boolean shippable) {
+        this.shippable = shippable;
     }
 }

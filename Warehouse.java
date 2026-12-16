@@ -26,13 +26,13 @@ public class Warehouse {
         this.trucks = new ArrayList<>();
         this.boxes = new ArrayList<>();
     }
-    public int getWarehouseID() {
+    public int getId() {
         return this.warehouseID;
     }
-    public int getWarehouseLength() {
+    public int getLength() {
         return this.warehouseLength;
     }
-    public int getWarehouseWidth() {
+    public int getWidth() {
         return this.warehouseWidth;
     }
     public void draw(Graphics g) {
@@ -40,7 +40,7 @@ public class Warehouse {
     }
     public Box findBox(String boxID) {
         for (Box box : boxes) {
-            if (box.getBoxID().equals(boxID)) {
+            if (box.getId().equals(boxID)) {
                 return box;
             }
         }
@@ -48,7 +48,7 @@ public class Warehouse {
     }
     public Truck findTruck(String truckID) {
         for (Truck truck : trucks) {
-            if (truck.getTruckID().equals(truckID)) {
+            if (truck.getTruckId().equals(truckID)) {
                 return truck;
             }
         }

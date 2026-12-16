@@ -35,22 +35,22 @@ public class Truck {
     public void draw(Graphics g) {
 
     }
-    public String getTruckID() {
+    public String getTruckId() {
         return this.truckID;
     }
-    public int getTruckLength() {
+    public int getLength() {
         return this.truckLength;
     }
-    public int getTruckWidth() {
+    public int getWidth() {
         return this.truckWidth;
     }
     public int getMaxWeight() {
         return this.maxWeight;
     }
-    public int getTotalWeight() {
+    public int getWeight() {
         return this.totalWeight;
     }
-    public int getTruckHeight() {
+    public int getHeight() {
         return this.truckHeight;
     }
     public ArrayList<Box> getBoxes() {
@@ -62,7 +62,7 @@ public class Truck {
                 && box.getType().getHeight() <= this.truckHeight
                 && box.getType().getLength() <= this.truckLength
                 && box.getType().getWidth() <= this.truckWidth
-                && box.getBoxWeight() <= maxWeight - totalWeight) {
+                && box.getWeight() <= maxWeight - totalWeight) {
             return true;
         }
         return false;
@@ -70,12 +70,12 @@ public class Truck {
     public void addBox(Box box) {
         if (!canFit(box) || box.getInTruck() != null) return;
         this.boxes.add(box);
-        this.totalWeight += box.getBoxWeight();
+        this.totalWeight += box.getWeight();
         box.setInTruck(this);
     }
     public void removeBox(Box box) {
         if (!this.boxes.remove(box)) return;
-        this.totalWeight -= box.getBoxWeight();
+        this.totalWeight -= box.getWeight();
         box.setInTruck(null);
     }
 

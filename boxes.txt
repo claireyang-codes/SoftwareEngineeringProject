@@ -3,6 +3,11 @@ A002,short,26
 -
 B001,type1,100
 C001,tall,20
+C002,tall,200
 -
 B002,type1,50
-C002,tall,200
+B003,Large,25
+B004,6x14x12,7
+B005,ExtraSmall,2
+C003,small,6
+C004,3x3x3,3

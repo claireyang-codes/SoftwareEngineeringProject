@@ -14,7 +14,7 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         //objects of each class
         ReceivingSystem receiving = new ReceivingSystem();
-        PlacementSystem placement = new PlacementSystem();
+        PlacementSystem placement = new PlacementSystem(receiving.getWarehouses());
         DisplaySystem display = new DisplaySystem();
 
         int choice = -1;
@@ -32,7 +32,7 @@ public class Main {
                 receiving.runMenu(scanner);
             }
             else if (choice == 2) {
-                placement.runMenu();
+                placement.placeBoxes();
             }
             else if (choice == 3) {
                 display.runMenu();

@@ -39,8 +39,9 @@ public class DisplaySystem {
     };
     private static final DecimalFormat NUMBER = new DecimalFormat("0.##");
 
+    private final ReceivingSystem receiving;
     private final PlacementSystem placement;
-    private final Map<Character, Color> boxColors = new HashMap<>();
+    private final Map<String, Color> boxColors = new HashMap<>();
     private final List<Hit> hits = new ArrayList<>();
     private Warehouse selectedWarehouse;
     private Truck selectedTruck;
@@ -48,9 +49,10 @@ public class DisplaySystem {
     private ViewPanel viewPanel;
     private double zoom = 1;
 
-    public DisplaySystem(PlacementSystem placement) {
+    public DisplaySystem(ReceivingSystem receiving, PlacementSystem placement) {
+        this.receiving = receiving;
         this.placement = placement;
-        rebuildBoxColors(placement.getBoxTypes());
+        rebuildBoxColors(receiving.getTypes());
     }
 
     public PlacementSystem getPlacement() { return placement; }
@@ -73,7 +75,6 @@ public class DisplaySystem {
     }
 
     public void setWarehouses(List<Warehouse> warehouses) {
-        placement.setWarehouses(warehouses);
         selectedWarehouse = null;
         selectedTruck = null;
         mode = Mode.SUMMARY;
@@ -81,19 +82,22 @@ public class DisplaySystem {
         refresh();
     }
 
-    public void setBoxTypes(List<BoxType> types) {
-        placement.setBoxTypes(types);
-        rebuildBoxColors(types);
+    public void setBoxTypes() {
+        rebuildBoxColors(receiving.getTypes());
         if (viewPanel != null) viewPanel.refreshBoxTypeCombo();
     }
 
-    private void rebuildBoxColors(List<BoxType> types) {
+    private void rebuildBoxColors(HashMap<String, BoxType> types) {
         boxColors.clear();
-        for (int i = 0; i < types.size(); i++) {
+        int i = 0;
+
+        for (String typeName : types.keySet()) {
             Color c = i < BOX_PALETTE.length
                     ? BOX_PALETTE[i]
                     : Color.getHSBColor(((i - BOX_PALETTE.length) * 0.15f) % 1f, 0.7f, 0.9f);
-            boxColors.put(types.get(i).id(), c);
+
+            boxColors.put(typeName, c);
+            i++;
         }
     }
 
@@ -139,7 +143,7 @@ public class DisplaySystem {
         Hit hit = topHit(x, y);
         if (hit == null) return List.of();
         if (hit.item() instanceof Box b) {
-            return List.of("Box ID: " + b.getId(), "Type: " + b.getTypeId(),
+            return List.of("Box ID: " + b.getId(), "Type: " + receiving.getTypeName(b.getType()),
                     "Weight: " + NUMBER.format(b.getWeight()),
                     "Length: " + b.getLength() + "  Width: " + b.getWidth() + "  Height: " + b.getHeight(),
                     "Position: " + b.getXPos() + ", " + b.getYPos());
@@ -253,7 +257,7 @@ public class DisplaySystem {
         hits.add(new Hit(bounds, warehouse, warehouse));
         g2.setColor(WAREHOUSE_COLOR);
         g2.fill(bounds);
-        drawBoxes(g2, warehouse, vp, originX, originY);
+        drawBoxes(g2, warehouse.getBoxes(), warehouse, vp, originX, originY);
         for (Placement p : layout.placements()) {
             drawTruck(g2, p.truck(), vp, originX + p.x(), originY + p.y());
         }
@@ -262,20 +266,21 @@ public class DisplaySystem {
     private void drawTruck(Graphics2D g2, Truck truck, Viewport vp, double originX, double originY) {
         double headLen = truck.getLength() * HEAD_RATIO;
         double footprint = truck.getLength() + HEAD_OFFSET + headLen;
-        hits.add(new Hit(vp.rect(originX, originY, footprint, truck.getWidth()), truck, truck));
+        Warehouse owner = findTruckOwner(truck);
+        hits.add(new Hit(vp.rect(originX, originY, footprint, truck.getWidth()), truck, owner));
         g2.setColor(TRUCK_COLOR);
         g2.fill(vp.rect(originX, originY, truck.getLength(), truck.getWidth()));
-        drawBoxes(g2, truck, vp, originX, originY);
+        drawBoxes(g2, truck.getBoxes(), owner, vp, originX, originY);
         g2.setColor(Color.GRAY);
         g2.fill(vp.rect(originX + truck.getLength() + HEAD_OFFSET, originY, headLen, truck.getWidth()));
     }
 
-    private void drawBoxes(Graphics2D g2, Warehouse storage, Viewport vp, double originX, double originY) {
-        for (Box box : storage.getBoxes()) {
+    private void drawBoxes(Graphics2D g2, List<Box> boxes, Warehouse owner, Viewport vp, double originX, double originY) {
+        for (Box box : boxes) {
             Rectangle2D bounds = vp.rect(originX + box.getXPos(), originY + box.getYPos(),
                     box.getLength(), box.getWidth());
-            hits.add(new Hit(bounds, box, storage));
-            g2.setColor(boxColors.getOrDefault(box.getTypeId(), Color.LIGHT_GRAY));
+            hits.add(new Hit(bounds, box, owner));
+            g2.setColor(boxColors.getOrDefault(receiving.getTypeName(box.getType()), Color.LIGHT_GRAY));
             g2.fill(bounds);
             Stroke oldStroke = g2.getStroke();
             g2.setStroke(new BasicStroke((float) (0.5 * vp.scale())));
@@ -292,10 +297,18 @@ public class DisplaySystem {
         Font oldFont = g2.getFont();
         g2.setFont(oldFont.deriveFont(Font.BOLD, fontSize));
         FontMetrics m = g2.getFontMetrics();
-        String label = String.valueOf(box.getTypeId());
+        String label = String.valueOf(receiving.getTypeName(box.getType()));
         g2.drawString(label,
                 (float) (bounds.getCenterX() - m.stringWidth(label) / 2.0),
                 (float) (bounds.getCenterY() + (m.getAscent() - m.getDescent()) / 2.0));
         g2.setFont(oldFont);
+    }
+    private Warehouse findTruckOwner(Truck truck) {
+        for (Warehouse warehouse : placement.getWarehouses()) {
+            if (warehouse.getTrucks().contains(truck)) {
+                return warehouse;
+            }
+        }
+        return null;
     }
 }

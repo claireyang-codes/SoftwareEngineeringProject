@@ -23,7 +23,7 @@ public class Box {
         this.boxID = boxID;
         this.type = type;
         this.boxWeight = boxWeight;
-        this.shippable = false;
+        this.shippable = true;
     }
     public void draw(Graphics g) {
     }
@@ -33,14 +33,7 @@ public class Box {
     public BoxType getType() {
         return this.type;
     }
-    public String getTypeId() {
-        for (String bt : ReceivingSystem.getTypes().keySet()) {
-            if (ReceivingSystem.getTypes().get(bt).equals(this.type)) {
-                return bt;
-            }
-        }
-        return null;
-    }
+
     public Truck getInTruck() {
         return this.inTruck;
     }

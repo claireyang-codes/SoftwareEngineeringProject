@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
@@ -14,9 +15,8 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         //objects of each class
         ReceivingSystem receiving = new ReceivingSystem();
-        PlacementSystem placement = new PlacementSystem(receiving.getWarehouses());
-        DisplaySystem display = new DisplaySystem();
-
+        PlacementSystem placement = new PlacementSystem(receiving);
+        DisplaySystem display = new DisplaySystem(receiving, placement);
         int choice = -1;
         while (choice != 0) {
             System.out.println("Welcome to the Courier Management System");
@@ -30,12 +30,15 @@ public class Main {
 
             if (choice == 1) {
                 receiving.runMenu(scanner);
+
+                display.setWarehouses(receiving.getWarehouses());
+                display.setBoxTypes();
             }
             else if (choice == 2) {
                 placement.placeBoxes();
             }
             else if (choice == 3) {
-                display.runMenu();
+                display.start();
             }
             else if (choice == 0) {
                 System.out.println("Thank you for using the Courier Management System!");

@@ -50,7 +50,7 @@ public class ViewPanel extends JPanel {
     private JComboBox<String> addEntityCombo;
     private JPanel boxFields, truckFields;
     private JComboBox<Integer> addBoxWarehouse, addTruckWarehouse;
-    private JComboBox<Character> addBoxType;
+    private JComboBox<String> addBoxType;
     private JTextField addBoxId, addBoxWeight, addTruckId, addTruckLength, addTruckWidth, addTruckHeight, addTruckMaxWeight;
     private JTextField moveBoxId, moveDestId;
     private JComboBox<String> moveDestType, removeEntityCombo;
@@ -259,7 +259,7 @@ public class ViewPanel extends JPanel {
             }
             try {
                 String err = display.getPlacement().addTruck(
-                        wId, id, Integer.parseInt(l), Integer.parseInt(w), Integer.parseInt(h), Double.parseDouble(wt));
+                        wId, id, Integer.parseInt(l), Integer.parseInt(w), Integer.parseInt(h), Integer.parseInt(wt));
                 report(err, "Truck added.");
                 if (err == null) {
                     addTruckId.setText(""); addTruckLength.setText(""); addTruckWidth.setText("");
@@ -272,14 +272,14 @@ public class ViewPanel extends JPanel {
             return;
         }
         Integer wId = (Integer) addBoxWarehouse.getSelectedItem();
-        Character tId = (Character) addBoxType.getSelectedItem();
+        String tId = (String) addBoxType.getSelectedItem();
         String id = addBoxId.getText().trim(), wt = addBoxWeight.getText().trim();
         if (wId == null || tId == null || id.isEmpty() || wt.isEmpty()) {
             report("Fill in all fields.", null);
             return;
         }
         try {
-            String err = display.getPlacement().addBox(wId, id, tId, Double.parseDouble(wt));
+            String err = display.getPlacement().addBox(wId, id, tId, Integer.parseInt(wt));
             report(err, "Box added.");
             if (err == null) {
                 addBoxId.setText(""); addBoxWeight.setText("");

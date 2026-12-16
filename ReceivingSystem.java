@@ -85,7 +85,7 @@ public class ReceivingSystem {
                         try {
                             int warehouseID = Integer.parseInt(kb.nextLine().trim());
                             for (Warehouse warehouse : warehouses) {
-                                if (warehouse.getWarehouseID() == warehouseID) {
+                                if (warehouse.getId() == warehouseID) {
                                     addBox(boxes.get(boxes.size() - 1), warehouseID);
                                     validWarehouse = true;
                                 }
@@ -163,7 +163,7 @@ public class ReceivingSystem {
                     }
 
                     Box box = boxes.get(boxes.size() - 1);
-                    int warehouseID = warehouses.get(warehouseIndex).getWarehouseID();
+                    int warehouseID = warehouses.get(warehouseIndex).getId();
                     addBox(box, warehouseID);
                 } else if (fileType.equals("truck")) {
                     int thirdComma = line.indexOf(",", secondComma + 1);
@@ -181,7 +181,7 @@ public class ReceivingSystem {
                         throw new IllegalArgumentException("Invalid truck record: " + line);
                     }
                     Truck truck = trucks.get(trucks.size() - 1);
-                    int warehouseID = warehouses.get(warehouseIndex).getWarehouseID();
+                    int warehouseID = warehouses.get(warehouseIndex).getId();
                     addTruck(truck, warehouseID);
                 } else if (fileType.equals("warehouse")) {
                     if (firstComma == -1 || secondComma == -1) {
@@ -258,7 +258,7 @@ public class ReceivingSystem {
         }
 
         for (Warehouse existing : warehouses) {
-            if (existing.getWarehouseID() == warehouseID) {
+            if (existing.getId() == warehouseID) {
                 System.out.println("Duplicate warehouse ID: " + warehouseID);
                 return false;
             }
@@ -286,7 +286,7 @@ public class ReceivingSystem {
             return false;
         }
         for (Box existing : boxes) {
-            if (existing.getBoxID().equals(boxID)) {
+            if (existing.getId().equals(boxID)) {
                 System.out.println("Duplicate box ID: " + boxID);
                 return false;
             }
@@ -321,7 +321,7 @@ public class ReceivingSystem {
             return false;
         }
         for (Truck existing : trucks) {
-            if (existing.getTruckID().equals(truckID)) {
+            if (existing.getTruckId().equals(truckID)) {
                 System.out.println("Duplicate truck ID: " + truckID);
                 return false;
             }
@@ -370,7 +370,7 @@ public class ReceivingSystem {
 
         //find the warehouse with the given ID and add the box to it
         for (Warehouse warehouse : warehouses) {
-            if (warehouse.getWarehouseID() == warehouseID) {
+            if (warehouse.getId() == warehouseID) {
                 warehouse.boxes.add(box);
                 return;
             }
@@ -402,7 +402,7 @@ public class ReceivingSystem {
 
         //find the warehouse with the given ID and add the truck to it
         for (Warehouse warehouse : warehouses) {
-            if (warehouse.getWarehouseID() == warehouseID) {
+            if (warehouse.getId() == warehouseID) {
                 warehouse.trucks.add(truck);
                 return;
             }
@@ -454,5 +454,13 @@ public class ReceivingSystem {
         }
         //remove from list
         trucks.remove(truck);
+    }
+    public String getTypeName(BoxType type) {
+        for (String name : types.keySet()) {
+            if (types.get(name) == type) {
+                return name;
+            }
+        }
+        return null;
     }
 }

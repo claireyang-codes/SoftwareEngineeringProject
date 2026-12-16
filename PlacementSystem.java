@@ -13,11 +13,13 @@ public class PlacementSystem {
     private ArrayList<Warehouse> warehouses;
     private HashMap<Box, Truck> forcedBoxes;
     private HashSet<Box> unplaceable;
+    private ReceivingSystem receiving;
 
-    public PlacementSystem(ArrayList<Warehouse> warehouses) {
-        this.warehouses = warehouses;
-        forcedBoxes = new HashMap<>();
-        unplaceable = new HashSet<>();
+    public PlacementSystem(ReceivingSystem receiving) {
+        this.receiving = receiving;
+        this.warehouses = receiving.getWarehouses();
+        this.forcedBoxes = new HashMap<>();
+        this.unplaceable = new HashSet<>();
     }
 
     public void placeBoxes() {
@@ -76,11 +78,17 @@ public class PlacementSystem {
 
     private void placeBox(Box box, Truck truck, Warehouse warehouse) {
         int[] coord = findPlacement(box, truck);
+        if (coord == null) {
+            unplaceable.add(box);
+            return;
+        }
+
         truck.addBox(box);
-        warehouse.boxes.remove(box);
-        box.setInTruck(truck);
-        box.setXPos(coord[0]);
-        box.setYPos(coord[1]);
+        if (box.getInTruck() == truck) {
+            warehouse.boxes.remove(box);
+            box.setXPos(coord[0]);
+            box.setYPos(coord[1]);
+        }
     }
 
     //place at first valid position found, which is at the back of the truck (work back forward)
@@ -131,5 +139,28 @@ public class PlacementSystem {
     }
     private double getBoxDensity(Box b) {
         return ((double) b.getWeight()) / ((b.getLength())*(b.getWidth()));
+    }
+    public ArrayList<Warehouse> getWarehouses() {
+        return receiving.getWarehouses();
+    }
+    public ArrayList<BoxType> getBoxTypes() {
+        return new ArrayList<>(receiving.getTypes().values());
+    }
+    public Warehouse findWarehouse(int id) {
+        for (Warehouse w : warehouses) {
+            if (w.getId() == id) {
+                return w;
+            }
+        }
+        return null;
+    }
+    public Truck findTruck(String id) {
+        for (Warehouse w : warehouses) {
+            Truck truck = w.findTruck(id);
+            if (truck != null) {
+                return truck;
+            }
+        }
+        return null;
     }
 }
